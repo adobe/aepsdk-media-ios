@@ -105,7 +105,8 @@ class MediaRealTimeSession: MediaSession, @unchecked Sendable {
             sendNextHit()
             return
         }
-        let debugInfo = MediaCollectionReportHelper.extractDebugInfo(hit: hit)
+        // The debug info is never mutated after this point and is only read on the session queue, so it is marked nonisolated(unsafe) for the Sendable closure.
+        nonisolated(unsafe) let debugInfo = MediaCollectionReportHelper.extractDebugInfo(hit: hit)
 
         isSendingHit = true
 

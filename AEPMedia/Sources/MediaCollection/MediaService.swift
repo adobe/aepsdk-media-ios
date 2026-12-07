@@ -87,6 +87,8 @@ class MediaService: MediaProcessor, @unchecked Sendable {
     ///    - sessionId: UniqueId of session to which `MediaHit` belongs.
     ///    - hit: `Object` of type `MediaHit`
     func processHit(sessionId: String, hit: MediaHit) {
+        // MediaHit is an immutable value that is only read on the service queue, so this copy is marked nonisolated(unsafe) for the Sendable closure.
+        nonisolated(unsafe) let hit = hit
         dispatchQueue.async {
             guard self.mediaSessions.keys.contains(sessionId) else {
                 Log.debug(label: Self.LOG_TAG, "[\(Self.CLASS_NAME)<\(#function)>] - Can not process session (\(sessionId)). SessionId is invalid.")
