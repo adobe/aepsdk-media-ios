@@ -13,7 +13,8 @@ import Foundation
 import AEPCore
 import AEPServices
 
-class MediaPublicTracker: MediaTracker {
+// All mutable state is only touched on the private serial dispatchQueue, so this class is safe to share across threads.
+class MediaPublicTracker: MediaTracker, @unchecked Sendable {
 
     private static let LOG_TAG = MediaConstants.LOG_TAG
     private static let CLASS_NAME = "MediaPublicTracker"

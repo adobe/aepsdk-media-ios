@@ -14,7 +14,7 @@ import AEPCore
 // HttpConnection from AEPServices is not Sendable yet. Responses are only read on the session queue, so we import it with preconcurrency.
 @preconcurrency import AEPServices
 
-class MediaOfflineSession: MediaSession {
+class MediaOfflineSession: MediaSession, @unchecked Sendable {
 
     private static let LOG_TAG = MediaConstants.LOG_TAG
     private static let CLASS_NAME = "MediaOfflineSession"

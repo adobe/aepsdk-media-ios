@@ -13,7 +13,7 @@ import Foundation
 // HttpConnection from AEPServices is not Sendable yet. Responses are only read on the session queue, so we import it with preconcurrency.
 @preconcurrency import AEPServices
 
-class MediaRealTimeSession: MediaSession {
+class MediaRealTimeSession: MediaSession, @unchecked Sendable {
 
     private static let LOG_TAG = MediaConstants.LOG_TAG
     private static let CLASS_NAME = "MediaRealTimeSession"

@@ -13,7 +13,8 @@ import Foundation
 import AEPCore
 import AEPServices
 
-class MediaService: MediaProcessor {
+// Sessions and media state are only touched on the serial dispatchQueue, and dispatchFn is set before the first async submit, so this class is safe to share across threads.
+class MediaService: MediaProcessor, @unchecked Sendable {
 
     private static let LOG_TAG = MediaConstants.LOG_TAG
     private static let CLASS_NAME = "MediaService"
