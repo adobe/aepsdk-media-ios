@@ -13,8 +13,7 @@ import Foundation
 import AEPCore
 import AEPServices
 
-// All mutable state is only touched on the private serial dispatchQueue, so this class is safe to share across threads.
-class MediaPublicTracker: MediaTracker, @unchecked Sendable {
+class MediaPublicTracker: MediaTracker {
 
     private static let LOG_TAG = MediaConstants.LOG_TAG
     private static let CLASS_NAME = "MediaPublicTracker"
@@ -59,8 +58,6 @@ class MediaPublicTracker: MediaTracker, @unchecked Sendable {
     }
 
     public func trackSessionStart(info: [String: Any], metadata: [String: String]? = nil) {
-        // The payload is read only on the tracker queue and never mutated, so this copy is marked nonisolated(unsafe) for the Sendable closure.
-        nonisolated(unsafe) let info = info
         dispatchQueue.async {
             self.trackInternal(eventName: MediaConstants.EventName.SESSION_START, params: info, metadata: metadata)
             self.startTimer()
@@ -99,12 +96,8 @@ class MediaPublicTracker: MediaTracker, @unchecked Sendable {
     }
 
     public func trackEvent(event: MediaEvent, info: [String: Any]? = nil, metadata: [String: String]? = nil) {
-        // Read the event name before the closure so only a Sendable String is captured instead of the enum.
-        let eventName = event.rawValue
-        // The payload is read only on the tracker queue and never mutated, so this copy is marked nonisolated(unsafe) for the Sendable closure.
-        nonisolated(unsafe) let info = info
         dispatchQueue.async {
-            self.trackInternal(eventName: eventName, params: info, metadata: metadata)
+            self.trackInternal(eventName: event.rawValue, params: info, metadata: metadata)
         }
     }
 
@@ -116,8 +109,6 @@ class MediaPublicTracker: MediaTracker, @unchecked Sendable {
     }
 
     public func updateQoEObject(qoe: [String: Any]) {
-        // The payload is read only on the tracker queue and never mutated, so this copy is marked nonisolated(unsafe) for the Sendable closure.
-        nonisolated(unsafe) let qoe = qoe
         dispatchQueue.async {
             self.trackInternal(eventName: MediaConstants.EventName.QOE_UPDATE, params: qoe)
         }

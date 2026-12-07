@@ -10,10 +10,9 @@
  */
 
 import Foundation
-// HttpConnection from AEPServices is not Sendable yet. Responses are only read on the session queue, so we import it with preconcurrency.
-@preconcurrency import AEPServices
+import AEPServices
 
-class MediaRealTimeSession: MediaSession, @unchecked Sendable {
+class MediaRealTimeSession: MediaSession {
 
     private static let LOG_TAG = MediaConstants.LOG_TAG
     private static let CLASS_NAME = "MediaRealTimeSession"
@@ -105,8 +104,7 @@ class MediaRealTimeSession: MediaSession, @unchecked Sendable {
             sendNextHit()
             return
         }
-        // The debug info is never mutated after this point and is only read on the session queue, so it is marked nonisolated(unsafe) for the Sendable closure.
-        nonisolated(unsafe) let debugInfo = MediaCollectionReportHelper.extractDebugInfo(hit: hit)
+        let debugInfo = MediaCollectionReportHelper.extractDebugInfo(hit: hit)
 
         isSendingHit = true
 
@@ -125,8 +123,7 @@ class MediaRealTimeSession: MediaSession, @unchecked Sendable {
                                             readTimeout: MediaConstants.Networking.HTTP_TIMEOUT_SECONDS)
 
         ServiceProvider.shared.networkService.connectAsync(networkRequest: networkRequest) {[weak self] connection in
-            // Capture self weakly again so the inner Sendable closure does not reference the captured optional var.
-            self?.dispatchQueue.async { [weak self] in
+            self?.dispatchQueue.async {
                 guard let self = self else {return}
 
                 self.isSendingHit = false

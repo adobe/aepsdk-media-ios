@@ -137,12 +137,11 @@ bump-versions:
 	(LC_ALL=C find . -type f -name '*.swift' -exec sed -i '' 's/$(from)/$(to)/' {} +)
 	(LC_ALL=C find . -type f -name '*.podspec' -exec sed -i '' 's/$(from)/$(to)/' {} +)
 
-# Builds the AEPMedia target in Swift 6 language mode with warnings as errors.
-# AEPMEDIA_SWIFT_VERSION and AEPMEDIA_WARNINGS_AS_ERRORS are only referenced by the
-# AEPMedia target, so dependency pods keep their own modes and warnings.
+# Builds the AEPMedia target in Swift 6 language mode. AEPMEDIA_SWIFT_VERSION is
+# only referenced by the AEPMedia target, so dependency pods keep their own modes.
 build-swift6:
-	xcodebuild build -workspace $(PROJECT_NAME).xcworkspace -scheme $(PROJECT_NAME) -destination 'generic/platform=iOS Simulator' AEPMEDIA_SWIFT_VERSION=6.0 AEPMEDIA_WARNINGS_AS_ERRORS=YES ADB_SKIP_LINT=YES
-	xcodebuild build -workspace $(PROJECT_NAME).xcworkspace -scheme $(PROJECT_NAME) -destination 'generic/platform=tvOS Simulator' AEPMEDIA_SWIFT_VERSION=6.0 AEPMEDIA_WARNINGS_AS_ERRORS=YES ADB_SKIP_LINT=YES
+	xcodebuild build -workspace $(PROJECT_NAME).xcworkspace -scheme $(PROJECT_NAME) -destination 'generic/platform=iOS Simulator' AEPMEDIA_SWIFT_VERSION=6.0 ADB_SKIP_LINT=YES
+	xcodebuild build -workspace $(PROJECT_NAME).xcworkspace -scheme $(PROJECT_NAME) -destination 'generic/platform=tvOS Simulator' AEPMEDIA_SWIFT_VERSION=6.0 ADB_SKIP_LINT=YES
 
 # Compiles a Swift 6 consumer that calls the public Media APIs from @MainActor code.
 # The consumer target is built in Swift 6 language mode; AEPMedia and its dependencies

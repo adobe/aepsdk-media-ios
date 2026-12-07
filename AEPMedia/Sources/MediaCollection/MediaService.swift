@@ -13,8 +13,7 @@ import Foundation
 import AEPCore
 import AEPServices
 
-// Sessions and media state are only touched on the serial dispatchQueue, and dispatchFn is set before the first async submit, so this class is safe to share across threads.
-class MediaService: MediaProcessor, @unchecked Sendable {
+class MediaService: MediaProcessor {
 
     private static let LOG_TAG = MediaConstants.LOG_TAG
     private static let CLASS_NAME = "MediaService"
@@ -87,8 +86,6 @@ class MediaService: MediaProcessor, @unchecked Sendable {
     ///    - sessionId: UniqueId of session to which `MediaHit` belongs.
     ///    - hit: `Object` of type `MediaHit`
     func processHit(sessionId: String, hit: MediaHit) {
-        // MediaHit is an immutable value that is only read on the service queue, so this copy is marked nonisolated(unsafe) for the Sendable closure.
-        nonisolated(unsafe) let hit = hit
         dispatchQueue.async {
             guard self.mediaSessions.keys.contains(sessionId) else {
                 Log.debug(label: Self.LOG_TAG, "[\(Self.CLASS_NAME)<\(#function)>] - Can not process session (\(sessionId)). SessionId is invalid.")
@@ -153,10 +150,8 @@ class MediaService: MediaProcessor, @unchecked Sendable {
         for extensionName in dependencies {
             sharedStates[extensionName] = getSharedState(extensionName, event, true)?.value
         }
-        // Copy into an immutable let so the async closure no longer captures the mutable var. The shared state dictionaries are never mutated after this point, so the copy is marked nonisolated(unsafe).
-        nonisolated(unsafe) let states = sharedStates
         dispatchQueue.async {
-            self.mediaState.update(dataMap: states)
+            self.mediaState.update(dataMap: sharedStates)
             if self.mediaState.privacyStatus == .optedOut {
                 self.abortAllSessions()
             } else {

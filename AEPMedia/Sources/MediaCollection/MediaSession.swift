@@ -12,8 +12,7 @@
 import Foundation
 import AEPServices
 
-// Sessions and their subclasses are only used on the serial dispatchQueue owned by MediaService, so they are safe to capture in Sendable closures.
-class MediaSession: @unchecked Sendable {
+class MediaSession {
     private static let LOG_TAG = MediaConstants.LOG_TAG
     private static let CLASS_NAME = "MediaSession"
 
