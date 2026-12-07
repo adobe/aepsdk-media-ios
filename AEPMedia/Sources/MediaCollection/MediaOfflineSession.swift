@@ -117,7 +117,8 @@ class MediaOfflineSession: MediaSession {
                                             readTimeout: MediaConstants.Networking.HTTP_TIMEOUT_SECONDS)
 
         ServiceProvider.shared.networkService.connectAsync(networkRequest: networkRequest) {[weak self] connection in
-            self?.dispatchQueue.async {
+            // Capture self weakly again so the inner Sendable closure does not reference the captured optional var.
+            self?.dispatchQueue.async { [weak self] in
                 guard let self = self else {return}
 
                 self.isReportingSession = false

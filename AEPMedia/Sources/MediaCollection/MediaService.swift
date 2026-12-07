@@ -150,8 +150,10 @@ class MediaService: MediaProcessor {
         for extensionName in dependencies {
             sharedStates[extensionName] = getSharedState(extensionName, event, true)?.value
         }
+        // Copy into an immutable let so the async closure no longer captures the mutable var. The shared state dictionaries are never mutated after this point, so the copy is marked nonisolated(unsafe).
+        nonisolated(unsafe) let states = sharedStates
         dispatchQueue.async {
-            self.mediaState.update(dataMap: sharedStates)
+            self.mediaState.update(dataMap: states)
             if self.mediaState.privacyStatus == .optedOut {
                 self.abortAllSessions()
             } else {
