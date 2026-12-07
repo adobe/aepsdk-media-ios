@@ -11,7 +11,8 @@
 
 import Foundation
 import AEPCore
-import AEPServices
+// HttpConnection from AEPServices is not Sendable yet. Responses are only read on the session queue, so we import it with preconcurrency.
+@preconcurrency import AEPServices
 
 class MediaOfflineSession: MediaSession {
 
